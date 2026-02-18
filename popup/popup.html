@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Style Wizard</title>
+  <link rel="stylesheet" href="popup.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="logo-text">StyleWizard</span>
+      </div>
+      <span class="version">v0.3</span>
+    </header>
+
+    <section class="mode-toggle">
+      <span class="mode-label" data-mode="inline">Inline Styles</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="styleMode">
+        <span class="toggle-slider"></span>
+      </label>
+      <span class="mode-label" data-mode="class">CSS Classes</span>
+    </section>
+
+    <section class="scenarios">
+      <h3 class="section-title">Quick Actions</h3>
+      
+      <div class="slider-container">
+        <div class="slider-track" id="sliderTrack">
+          <div class="scenario-card active" data-action="button-color">
+            <div class="card-icon">🎨</div>
+            <h4>Button Colors</h4>
+            <p>Change all button backgrounds</p>
+          </div>
+          <div class="scenario-card" data-action="text-enhance">
+            <div class="card-icon">✨</div>
+            <h4>Text Enhance</h4>
+            <p>Improve typography</p>
+          </div>
+          <div class="scenario-card" data-action="spacing-fix">
+            <div class="card-icon">📐</div>
+            <h4>Spacing Fix</h4>
+            <p>Adjust margins & padding</p>
+          </div>
+          <div class="scenario-card" data-action="dark-mode">
+            <div class="card-icon">🌙</div>
+            <h4>Dark Mode</h4>
+            <p>Convert to dark theme</p>
+          </div>
+        </div>
+        
+        <div class="slider-nav">
+          <button class="nav-btn prev" id="prevBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <div class="slider-dots" id="sliderDots"></div>
+          <button class="nav-btn next" id="nextBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ai-prompt-section">
+      <div class="ai-header">
+        <div class="ai-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
+            <circle cx="7.5" cy="14.5" r="1.5"/>
+            <circle cx="16.5" cy="14.5" r="1.5"/>
+          </svg>
+          <span>AI Assistant</span>
+        </div>
+        <div class="ai-model-badge">Opus</div>
+      </div>
+      <div class="prompt-container">
+        <textarea 
+          id="aiPrompt" 
+          class="ai-textarea" 
+          placeholder="Describe the style changes you want...&#10;e.g., 'Make all buttons rounded with a gradient'"
+          rows="3"
+        ></textarea>
+        <button class="ai-send-btn" id="aiSendBtn" title="Generate with AI">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2L11 13"/>
+            <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="ai-suggestions" id="aiSuggestions">
+        <button class="suggestion-chip" data-prompt="Make buttons more rounded and modern">rounded buttons</button>
+        <button class="suggestion-chip" data-prompt="Add subtle shadows to all cards">add shadows</button>
+        <button class="suggestion-chip" data-prompt="Improve text readability with better spacing">fix typography</button>
+      </div>
+    </section>
+
+    <section class="color-picker">
+      <label for="colorInput">Select Color</label>
+      <div class="color-input-wrapper">
+        <input type="color" id="colorInput" value="#6366f1">
+        <input type="text" id="colorHex" value="#6366f1" class="color-hex">
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="applyBtn">
+        <span class="btn-text">Apply Changes</span>
+        <span class="btn-loader"></span>
+      </button>
+      <button class="btn btn-secondary" id="resetBtn">Reset</button>
+    </div>
+
+    <footer class="footer">
+      <span class="status" id="status">Ready</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

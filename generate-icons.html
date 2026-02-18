@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Icon Generator</title>
+  <style>
+    body { font-family: system-ui; padding: 40px; background: #1a1a2e; color: white; }
+    .icons { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+    canvas { border: 1px solid #333; border-radius: 8px; }
+    button { padding: 12px 24px; background: #6366f1; color: white; border: none; border-radius: 8px; cursor: pointer; margin: 5px; }
+    button:hover { background: #4f46e5; }
+    h1 { color: #818cf8; }
+  </style>
+</head>
+<body>
+  <h1>🎨 AI Style Wizard - Icon Generator</h1>
+  <p>Click buttons to download icons, then place them in the <code>icons/</code> folder.</p>
+  
+  <div class="icons">
+    <div>
+      <canvas id="icon16" width="16" height="16"></canvas>
+      <br><button onclick="download(16)">Download 16x16</button>
+    </div>
+    <div>
+      <canvas id="icon48" width="48" height="48"></canvas>
+      <br><button onclick="download(48)">Download 48x48</button>
+    </div>
+    <div>
+      <canvas id="icon128" width="128" height="128"></canvas>
+      <br><button onclick="download(128)">Download 128x128</button>
+    </div>
+  </div>
+  
+  <button onclick="downloadAll()">Download All Icons</button>
+
+  <script>
+    function drawIcon(size) {
+      const canvas = document.getElementById('icon' + size);
+      const ctx = canvas.getContext('2d');
+      
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#6366f1');
+      gradient.addColorStop(1, '#818cf8');
+      
+      const radius = size * 0.15;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, radius);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+      
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = size * 0.04;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      
+      const cx = size / 2;
+      const top = size * 0.22;
+      const mid = size * 0.5;
+      const bot = size * 0.78;
+      const left = size * 0.22;
+      const right = size * 0.78;
+      
+      ctx.beginPath();
+      ctx.moveTo(cx, top);
+      ctx.lineTo(left, top + (mid - top) / 2);
+      ctx.lineTo(cx, mid);
+      ctx.lineTo(right, top + (mid - top) / 2);
+      ctx.closePath();
+      ctx.stroke();
+      
+      ctx.beginPath();
+      ctx.moveTo(left, mid + (bot - mid) / 2);
+      ctx.lineTo(cx, bot);
+      ctx.lineTo(right, mid + (bot - mid) / 2);
+      ctx.stroke();
+      
+      ctx.beginPath();
+      ctx.moveTo(left, mid);
+      ctx.lineTo(cx, mid + (bot - mid) / 2);
+      ctx.lineTo(right, mid);
+      ctx.stroke();
+    }
+    
+    function download(size) {
+      const canvas = document.getElementById('icon' + size);
+      const link = document.createElement('a');
+      link.download = 'icon' + size + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+    
+    function downloadAll() {
+      [16, 48, 128].forEach((size, i) => {
+        setTimeout(() => download(size), i * 200);
+      });
+    }
+    
+    [16, 48, 128].forEach(drawIcon);
+  </script>
+</body>
+</html>

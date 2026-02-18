@@ -1,0 +1,183 @@
+.sw-button-styled {
+  transition: all 0.3s ease !important;
+}
+
+.sw-text-enhanced {
+  transition: all 0.3s ease !important;
+}
+
+.sw-spacing-fixed {
+  transition: all 0.3s ease !important;
+}
+
+.sw-dark-mode {
+  transition: all 0.5s ease !important;
+}
+
+.sw-highlight {
+  outline: 2px dashed #6366f1 !important;
+  outline-offset: 2px !important;
+}
+
+.sw-selector-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.15);
+  z-index: 2147483640;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+@keyframes sw-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.sw-selection-box {
+  position: absolute;
+  border: 2px dashed #6366f1;
+  background: transparent;
+  z-index: 2147483641;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.sw-selection-box.active {
+  opacity: 1;
+  border-style: solid;
+  background: transparent;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.4);
+}
+
+.sw-selection-box.selected {
+  opacity: 1;
+  border: 2px solid #6366f1;
+  background: transparent;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+}
+
+.sw-selection-box.selected .sw-resize-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #6366f1;
+  border: 2px solid white;
+  border-radius: 50%;
+  z-index: 2147483642;
+  pointer-events: auto;
+  cursor: nwse-resize;
+}
+
+.sw-selection-box.selected .sw-resize-handle.nw {
+  top: -4px;
+  left: -4px;
+  cursor: nwse-resize;
+}
+
+.sw-selection-box.selected .sw-resize-handle.ne {
+  top: -4px;
+  right: -4px;
+  cursor: nesw-resize;
+}
+
+.sw-selection-box.selected .sw-resize-handle.sw {
+  bottom: -4px;
+  left: -4px;
+  cursor: nesw-resize;
+}
+
+.sw-selection-box.selected .sw-resize-handle.se {
+  bottom: -4px;
+  right: -4px;
+  cursor: nwse-resize;
+}
+
+.sw-selection-box.selected .sw-resize-handle.n {
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+}
+
+.sw-selection-box.selected .sw-resize-handle.s {
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+}
+
+.sw-selection-box.selected .sw-resize-handle.w {
+  left: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: ew-resize;
+}
+
+.sw-selection-box.selected .sw-resize-handle.e {
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: ew-resize;
+}
+
+/* No animation - keep it clean */
+@keyframes sw-selection-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3); }
+  50% { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.4); }
+}
+
+.sw-selector-instructions {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483642;
+  animation: sw-slide-in 0.3s ease;
+  pointer-events: none;
+}
+
+@keyframes sw-slide-in {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+.sw-instructions-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  color: #374151;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+  backdrop-filter: blur(8px);
+}
+
+.sw-instructions-icon {
+  font-size: 16px;
+}
+
+.sw-instructions-hint {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-left: 8px;
+}
+
+/* Hover highlight - minimal, just a subtle indicator */
+.sw-hover-highlight {
+  box-shadow: inset 0 0 0 2px rgba(99, 102, 241, 0.5) !important;
+}
+
+/* Selected element - no visual changes, styles applied via JS */
+.sw-selected-element {
+  /* No styles here - we don't want to override user's changes */
+}
+
+/* Toolbar styles removed - using simpler auto-confirm flow */

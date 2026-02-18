@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartStyleCore Test Page</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      padding: 40px;
+      background: #f5f5f5;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 { margin-bottom: 30px; color: #333; }
+    h2 { margin: 30px 0 15px; color: #555; font-size: 18px; }
+    
+    .test-section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .wrapper-outer {
+      background: #e0e0e0;
+      padding: 10px;
+    }
+    
+    .wrapper-middle {
+      background: #c0c0c0;
+      padding: 10px;
+    }
+    
+    .wrapper-inner {
+      background: #3b82f6;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .card-wrapper {
+      overflow: hidden;
+      border-radius: 16px;
+    }
+    
+    .card-content {
+      background: #10b981;
+      color: white;
+      padding: 30px;
+    }
+    
+    .constrained-parent {
+      max-width: 400px;
+      background: #fef3c7;
+      padding: 10px;
+    }
+    
+    .flex-child {
+      background: #8b5cf6;
+      color: white;
+      padding: 15px;
+      flex: 1;
+    }
+    
+    .flex-container {
+      display: flex;
+      gap: 10px;
+      background: #e5e7eb;
+      padding: 10px;
+    }
+    
+    .btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    
+    .btn-secondary {
+      background: #6b7280;
+    }
+    
+    .nested-text {
+      background: #fef3c7;
+      padding: 20px;
+    }
+    
+    .nested-text span {
+      background: #fed7aa;
+      padding: 4px 8px;
+    }
+    
+    .nested-text strong {
+      color: #ea580c;
+    }
+    
+    .grid-parent {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #e5e7eb;
+      padding: 10px;
+    }
+    
+    .grid-item {
+      background: #f472b6;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 SmartStyleCore Test Page</h1>
+    
+    <div class="test-section">
+      <h2>1. Nested Wrappers (Border Radius Test)</h2>
+      <p>borderRadius should be applied to wrapper with overflow:hidden, not inner div</p>
+      <div class="wrapper-outer">
+        <div class="wrapper-middle">
+          <div class="wrapper-inner" id="nested-target">
+            This is the nested content
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="test-section">
+      <h2>2. Overflow Hidden Parent (Border Radius Owner)</h2>
+      <p>borderRadius owner is the parent with overflow:hidden</p>
+      <div class="card-wrapper" id="card-wrapper">
+        <div class="card-content" id="card-content">
+          Card with rounded corners from parent
+        </div>
+      </div>
+    </div>
+    
+    <div class="test-section">
+      <h2>3. Width Constrained by Parent</h2>
+      <p>Width should expand parent's max-width or element itself</p>
+      <div class="constrained-parent" id="constrained-parent">
+        <div id="constrained-child" style="background: #f59e0b; padding: 15px; color: white;">
+          This element is constrained by parent max-width
+        </div>
+      </div>
+    </div>
+    
+    <div class="test-section">
+      <h2>4. Flex Items Width</h2>
+      <p>Width of flex items - should handle flex properties</p>
+      <div class="flex-container" id="flex-container">
+        <div class="flex-child" id="flex-child-1">Flex Item 1</div>
+        <div class="flex-child" id="flex-child-2">Flex Item 2</div>
+        <div class="flex-child" id="flex-child-3">Flex Item 3</div>
+      </div>
+    </div>
+    
+    <div class="test-section">
+      <h2>5. Buttons</h2>
+      <p>Test borderRadius, boxShadow, backgroundColor on buttons</p>
+      <button class="btn" id="btn-primary">Primary Button</button>
+      <button class="btn btn-secondary" id="btn-secondary">Secondary Button</button>
+    </div>
+    
+    <div class="test-section">
+      <h2>6. Nested Text (Color Propagation)</h2>
+      <p>Text color should propagate to all children</p>
+      <div class="nested-text" id="nested-text">
+        This is <span>highlighted text</span> with <strong>bold emphasis</strong> inside.
+      </div>
+    </div>
+    
+    <div class="test-section">
+      <h2>7. Grid Items</h2>
+      <p>Test styles on grid layout items</p>
+      <div class="grid-parent" id="grid-parent">
+        <div class="grid-item" id="grid-item-1">Grid 1</div>
+        <div class="grid-item" id="grid-item-2">Grid 2</div>
+        <div class="grid-item" id="grid-item-3">Grid 3</div>
+        <div class="grid-item" id="grid-item-4">Grid 4</div>
+      </div>
+    </div>
+    
+    <div class="test-section">
+      <h2>8. Simple Div</h2>
+      <p>Basic element for testing</p>
+      <div id="simple-div" style="background: #14b8a6; color: white; padding: 20px;">
+        Simple div element
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    console.log('Test page loaded. SmartStyleCore should be injected by extension.');
+    
+    window.testSmartStyle = function() {
+      if (window.smartStyleCore) {
+        console.log('SmartStyleCore available!');
+        
+        console.log('Testing setBorderRadius on #card-content...');
+        const result1 = window.smartStyleCore.setBorderRadius('#card-content', '24px');
+        console.log('Result:', result1);
+        
+        console.log('Testing setWidth on #constrained-child...');
+        const result2 = window.smartStyleCore.setWidth('#constrained-child', '600px');
+        console.log('Result:', result2);
+        
+        console.log('Testing analyzeElement on #nested-target...');
+        const analysis = window.smartStyleCore.analyzeElement('#nested-target');
+        console.log('Analysis:', analysis);
+        
+        return { result1, result2, analysis };
+      } else {
+        console.error('SmartStyleCore not available. Make sure extension is loaded.');
+        return null;
+      }
+    };
+  </script>
+</body>
+</html>

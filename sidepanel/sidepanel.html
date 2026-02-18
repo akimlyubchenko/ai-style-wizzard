@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Style Wizard</title>
+  <link rel="stylesheet" href="libs/tagify.css">
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="panel">
+    <header class="header">
+      <div class="header-left">
+        <div class="history-controls">
+          <button class="history-btn" id="historyBackBtn" title="Back" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <button class="history-btn" id="historyForwardBtn" title="Forward" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+        <div class="logo">
+          <div class="logo-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="logo-text">StyleWizard</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="export-btn" id="exportBtn" title="Export Changes">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+        <div class="header-badge">AI</div>
+      </div>
+    </header>
+
+    <!-- AI Section -->
+    <section class="ai-section">
+      <div class="ai-header">
+        <span class="ai-badge">✨ AI Assistant</span>
+      </div>
+      <div class="ai-input-container">
+        <textarea 
+          id="aiPrompt" 
+          class="ai-textarea" 
+          placeholder="Describe what you want to change...&#10;e.g., 'Make it more modern with rounded corners'"
+          rows="3"
+        ></textarea>
+        <button class="ai-send-btn" id="aiSendBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2L11 13"/>
+            <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="ai-info">
+        <div class="ai-info-text">
+          <strong>AI can:</strong> Modify styles, create new sections, add hover effects, blur, shadows, animations. 
+          Use <code>@1</code>, <code>@2</code> to reference selections. 
+          <strong>Just describe what you want</strong> - AI will make it beautiful!
+        </div>
+      </div>
+      <div class="quick-prompts">
+        <button class="prompt-chip" data-prompt="Make it more modern and clean">modern</button>
+        <button class="prompt-chip" data-prompt="Add subtle shadow and depth">shadows</button>
+        <button class="prompt-chip" data-prompt="Increase padding and spacing">spacious</button>
+        <button class="prompt-chip" data-prompt="Make corners more rounded">rounded</button>
+      </div>
+    </section>
+
+    <!-- Selection Section -->
+    <section class="selection-section">
+      <div class="selection-header">
+        <button class="select-area-btn" id="selectAreaBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+          </svg>
+          <span>Select Element</span>
+        </button>
+        <button class="clear-all-btn" id="clearAllBtn" title="Clear all selections">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14"/>
+          </svg>
+        </button>
+      </div>
+      
+      <!-- List of selections -->
+      <div class="selections-list" id="selectionsList"></div>
+    </section>
+
+    <!-- Style Controls (visible only when selection is active) -->
+    <section class="style-controls" id="styleControls" style="display: none;">
+      <!-- DOM Navigation -->
+      <div class="dom-navigation" id="domNavigation" style="display: none;">
+        <div class="dom-nav-header">
+          <label class="dom-nav-label">DOM Level</label>
+          <span class="dom-nav-indicator" id="domNavIndicator">0</span>
+        </div>
+        <div class="dom-nav-slider-container">
+          <span class="dom-nav-slider-label">Parent</span>
+          <input type="range" class="dom-nav-slider" id="domNavSlider" min="-5" max="5" value="0" step="1">
+          <span class="dom-nav-slider-label">Children</span>
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">BACKGROUND</label>
+        <div class="control-row">
+          <input type="color" class="color-picker" id="bgColor" value="#3e40d0">
+          <input type="text" class="color-input" id="bgColorHex" value="#3e40d0">
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">TEXT COLOR</label>
+        <div class="control-row">
+          <input type="color" class="color-picker" id="textColor" value="#ffffff">
+          <input type="text" class="color-input" id="textColorHex" value="#ffffff">
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">BORDER RADIUS</label>
+        <div class="slider-row">
+          <input type="range" class="range-slider" id="borderRadius" min="0" max="50" value="8">
+          <span class="slider-value" id="borderRadiusValue">8px</span>
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">FONT SIZE</label>
+        <div class="slider-row">
+          <input type="range" class="range-slider" id="fontSize" min="8" max="36" value="14">
+          <span class="slider-value" id="fontSizeValue">14px</span>
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">HORIZONTAL ALIGN</label>
+        <div class="button-group" id="horizontalAlignGroup">
+          <button class="align-btn" data-value="" title="Default">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="left" title="Left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="6" x2="15" y2="6"/>
+              <line x1="3" y1="18" x2="15" y2="18"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="center" title="Center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="6" y1="6" x2="18" y2="6"/>
+              <line x1="6" y1="18" x2="18" y2="18"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="right" title="Right">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="9" y1="6" x2="21" y2="6"/>
+              <line x1="9" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="flex-start" title="Flex Start">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="6" x2="9" y2="6"/>
+              <line x1="3" y1="18" x2="9" y2="18"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="flex-end" title="Flex End">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="15" y1="6" x2="21" y2="6"/>
+              <line x1="15" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="space-between" title="Space Between">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="6" x2="3" y2="6"/>
+              <line x1="21" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="18" x2="3" y2="18"/>
+              <line x1="21" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="space-around" title="Space Around">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <circle cx="6" cy="6" r="2"/>
+              <circle cx="12" cy="6" r="2"/>
+              <circle cx="18" cy="6" r="2"/>
+              <circle cx="6" cy="18" r="2"/>
+              <circle cx="12" cy="18" r="2"/>
+              <circle cx="18" cy="18" r="2"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="space-evenly" title="Space Evenly">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <circle cx="4" cy="6" r="1.5"/>
+              <circle cx="12" cy="6" r="1.5"/>
+              <circle cx="20" cy="6" r="1.5"/>
+              <circle cx="4" cy="18" r="1.5"/>
+              <circle cx="12" cy="18" r="1.5"/>
+              <circle cx="20" cy="18" r="1.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">VERTICAL ALIGN</label>
+        <div class="button-group" id="verticalAlignGroup">
+          <button class="align-btn" data-value="" title="Default">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="3" x2="12" y2="21"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="flex-start" title="Top / Flex Start">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="3" x2="12" y2="21"/>
+              <line x1="6" y1="3" x2="18" y2="3"/>
+              <line x1="6" y1="9" x2="12" y2="9"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="center" title="Center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="3" x2="12" y2="21"/>
+              <line x1="6" y1="12" x2="18" y2="12"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="flex-end" title="Bottom / Flex End">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="3" x2="12" y2="21"/>
+              <line x1="6" y1="21" x2="18" y2="21"/>
+              <line x1="12" y1="15" x2="18" y2="15"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="stretch" title="Stretch">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="3" x2="12" y2="21"/>
+              <line x1="6" y1="3" x2="18" y2="3"/>
+              <line x1="6" y1="21" x2="18" y2="21"/>
+            </svg>
+          </button>
+          <button class="align-btn" data-value="baseline" title="Baseline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="12" y1="3" x2="12" y2="21"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">SHADOW</label>
+        <select class="control-select" id="shadow">
+          <option value="none">None</option>
+          <option value="sm">Small</option>
+          <option value="md" selected>Medium</option>
+          <option value="lg">Large</option>
+          <option value="glow">Glow</option>
+        </select>
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">HOVER EFFECT</label>
+        <div class="button-group hover-effects-group" id="hoverEffectGroup">
+          <button class="hover-effect-btn" data-value="none" title="None">
+            <div class="hover-preview">
+              <div class="preview-box"></div>
+            </div>
+            <span>None</span>
+          </button>
+          <button class="hover-effect-btn" data-value="darken" title="Darken">
+            <div class="hover-preview hover-darken">
+              <div class="preview-box"></div>
+            </div>
+            <span>Darken</span>
+          </button>
+          <button class="hover-effect-btn" data-value="lighten" title="Lighten">
+            <div class="hover-preview hover-lighten">
+              <div class="preview-box"></div>
+            </div>
+            <span>Lighten</span>
+          </button>
+          <button class="hover-effect-btn" data-value="scale" title="Scale Up">
+            <div class="hover-preview hover-scale">
+              <div class="preview-box"></div>
+            </div>
+            <span>Scale</span>
+          </button>
+          <button class="hover-effect-btn" data-value="lift" title="Lift">
+            <div class="hover-preview hover-lift">
+              <div class="preview-box"></div>
+            </div>
+            <span>Lift</span>
+          </button>
+        </div>
+      </div>
+      
+      <button class="save-btn" id="saveToHistoryBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/>
+          <polyline points="7 3 7 8 15 8"/>
+        </svg>
+        Save to History
+      </button>
+    </section>
+
+    <!-- No Selection Placeholder -->
+    <section class="no-selection" id="noSelection">
+      <p class="no-selection-text">Select an element on the page to start editing</p>
+    </section>
+
+    <!-- Prompts History Section -->
+    <section class="prompts-history-section" id="promptsHistorySection">
+      <div class="section-header">
+        <h3 class="section-title">AI Prompts</h3>
+        <span class="prompts-count" id="promptsCount">0</span>
+      </div>
+      <div class="prompts-list" id="promptsList">
+        <div class="prompts-empty">No prompts yet</div>
+      </div>
+    </section>
+
+    <div class="actions-row">
+      <button class="btn-reset" id="resetBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        Reset All
+      </button>
+    </div>
+
+    <footer class="footer">
+      <div class="status" id="status">
+        <span class="status-dot"></span>
+        <span class="status-text">Ready</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="export-modal" id="exportModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Export Changes</h3>
+        <button class="modal-close" id="closeExportModal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="export-tabs">
+          <button class="export-tab active" data-format="css">CSS</button>
+          <button class="export-tab" data-format="html">HTML</button>
+          <button class="export-tab" data-format="react" disabled>React</button>
+          <button class="export-tab" data-format="vue" disabled>Vue</button>
+        </div>
+        <div class="export-preview">
+          <pre id="exportCode"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-copy" id="copyExportBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Copy to Clipboard
+        </button>
+        <button class="btn-download" id="downloadExportBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="libs/tagify.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
