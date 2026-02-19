@@ -14,7 +14,7 @@ class StyleWizardPanel {
     
     this.apiSettings = {
       provider: 'anthropic',
-      apiKey: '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'
+      apiKey: ''
     };
 
     this.shadowValues = {
@@ -30,6 +30,7 @@ class StyleWizardPanel {
 
   async init() {
     this.cacheElements();
+    await this.loadApiSettings();
     this.initTagify();
     this.bindEvents();
     await this.updateCurrentDomain();
@@ -191,6 +192,7 @@ class StyleWizardPanel {
     
     this.aiPrompt = document.getElementById('aiPrompt');
     this.aiSendBtn = document.getElementById('aiSendBtn');
+    this.apiKeyInput = document.getElementById('apiKeyInput');
     
     this.historyBackBtn = document.getElementById('historyBackBtn');
     this.historyForwardBtn = document.getElementById('historyForwardBtn');
@@ -207,6 +209,23 @@ class StyleWizardPanel {
     this.downloadExportBtn = document.getElementById('downloadExportBtn');
     
     this.status = document.getElementById('status');
+  }
+
+  loadApiSettings() {
+    return new Promise(resolve => {
+      chrome.storage.local.get(['apiSettings'], (result) => {
+        if (result.apiSettings) {
+          this.apiSettings = { ...this.apiSettings, ...result.apiSettings };
+        }
+        if (this.apiKeyInput) this.apiKeyInput.value = this.apiSettings.apiKey || '';
+        resolve();
+      });
+    });
+  }
+
+  saveApiSettings() {
+    if (this.apiKeyInput) this.apiSettings.apiKey = this.apiKeyInput.value.trim();
+    chrome.storage.local.set({ apiSettings: this.apiSettings });
   }
 
   bindEvents() {
@@ -280,7 +299,10 @@ class StyleWizardPanel {
       this.navigateDOMToDepth(targetDepth);
     });
     
-    // AI
+    if (this.apiKeyInput) {
+      this.apiKeyInput.addEventListener('change', () => this.saveApiSettings());
+      this.apiKeyInput.addEventListener('blur', () => this.saveApiSettings());
+    }
     this.aiSendBtn.addEventListener('click', () => this.sendAIPrompt());
     this.aiPrompt.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -880,6 +902,11 @@ class StyleWizardPanel {
   // ==================== AI ====================
 
   async sendAIPrompt() {
+    if (this.apiKeyInput) this.apiSettings.apiKey = this.apiKeyInput.value.trim();
+    if (!this.apiSettings.apiKey) {
+      this.setStatus('Set your API key first', 'error');
+      return;
+    }
     const prompt = this.getPromptValue();
     if (!prompt) return;
 

@@ -7,15 +7,14 @@ class StyleWizard {
     this.currentAction = 'button-color';
     this.apiSettings = {
       provider: 'anthropic-opus',
-      apiKey: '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',
+      apiKey: '',
       customEndpoint: ''
     };
-    
-    this.init();
   }
 
-  init() {
+  async init() {
     this.cacheElements();
+    await this.loadApiSettings();
     this.bindEvents();
     this.createDots();
     this.updateSlider();
@@ -40,7 +39,24 @@ class StyleWizard {
     this.aiSendBtn = document.getElementById('aiSendBtn');
     this.aiSuggestions = document.getElementById('aiSuggestions');
     this.suggestionChips = document.querySelectorAll('.suggestion-chip');
-    
+    this.apiKeyInput = document.getElementById('apiKeyInput');
+  }
+
+  loadApiSettings() {
+    return new Promise(resolve => {
+      chrome.storage.local.get(['apiSettings'], (result) => {
+        if (result.apiSettings) {
+          this.apiSettings = { ...this.apiSettings, ...result.apiSettings };
+        }
+        if (this.apiKeyInput) this.apiKeyInput.value = this.apiSettings.apiKey || '';
+        resolve();
+      });
+    });
+  }
+
+  saveApiSettings() {
+    if (this.apiKeyInput) this.apiSettings.apiKey = this.apiKeyInput.value.trim();
+    chrome.storage.local.set({ apiSettings: this.apiSettings });
   }
 
   bindEvents() {
@@ -82,6 +98,10 @@ class StyleWizard {
       if (e.key === 'ArrowRight') this.navigate(1);
     });
 
+    if (this.apiKeyInput) {
+      this.apiKeyInput.addEventListener('change', () => this.saveApiSettings());
+      this.apiKeyInput.addEventListener('blur', () => this.saveApiSettings());
+    }
     this.aiSendBtn.addEventListener('click', () => this.sendAIPrompt());
     this.aiPrompt.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -162,6 +182,11 @@ class StyleWizard {
   }
 
   async sendAIPrompt() {
+    if (this.apiKeyInput) this.apiSettings.apiKey = this.apiKeyInput.value.trim();
+    if (!this.apiSettings.apiKey) {
+      this.setStatus('Set your API key first', 'error');
+      return;
+    }
     const prompt = this.aiPrompt.value.trim();
     if (!prompt) {
       this.setStatus('Enter a prompt first', 'error');
@@ -377,6 +402,7 @@ class StyleWizard {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  new StyleWizard();
+document.addEventListener('DOMContentLoaded', async () => {
+  const w = new StyleWizard();
+  await w.init();
 });

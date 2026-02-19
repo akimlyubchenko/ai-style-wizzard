@@ -1,6 +1,6 @@
 {
   "name": "ai-style-extension",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "description": "AI Style Wizard - Chrome extension for visual style editing",
   "scripts": {
     "test": "jest",

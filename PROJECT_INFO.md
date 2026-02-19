@@ -1,261 +1,98 @@
-# AI Style Wizard - Project Overview
+# AI Style Wizard
 
-## 🎯 Идея проекта
-
-Chrome/Browser extension с AI-powered предложениями для дизайна и манипуляции HTML + CSS/LESS/SASS с возможностью экспорта в Angular/React/Vue формат.
+Chrome extension for visual CSS editing and AI-powered style changes on any webpage. Edit styles manually or describe what you want in natural language; the AI returns a structured contract that the extension executes on the page.
 
 ---
 
-## 📋 Ключевые фичи
+## Product overview
 
-### MVP (текущая версия)
-- [x] Изменение background color кнопок
-- [x] Тумблер: inline styles vs CSS classes
-- [x] Слайдер с 4 сценариями
-- [x] Цветовой пикер
-- [x] Reset функционал
+- **Popup**: Quick presets (button color, text, spacing, dark mode), color picker, toggle inline vs CSS classes, and a short AI prompt field. Uses a simple AI response format (selector + styles).
+- **Side panel**: Element picker (select DOM nodes), manual style controls (colors, radius, shadow, alignment, hover), **AI Assistant** with full page context and selections. AI returns a **smartStyle** contract: a list of method calls that run in the page via the content script.
+- **Content script**: Injects **SmartStyleCore** — a small DOM API (setBackgroundColor, setBorderRadius, setBoxShadow, addHoverEffect, setTextColor, setPadding, setMargin, setFontSize, setBorder, setFlex, etc.). The AI is instructed to respond with JSON that maps to these methods; the extension sends that JSON to the tab, and the content script executes the calls and applies styles (inline or via a style sheet).
 
-### Phase 2 - Core Features
-- [ ] AI анализ текущей страницы
-- [ ] Генерация предложений по улучшению дизайна
-- [ ] DevTools интеграция (panel)
-- [ ] Селектор элементов на странице (element picker)
-- [ ] История изменений (undo/redo)
-
-### Phase 3 - Export & Integration
-- [ ] Экспорт в React компоненты
-- [ ] Экспорт в Vue компоненты
-- [ ] Экспорт в Angular компоненты
-- [ ] Поддержка LESS/SASS синтаксиса
-- [ ] Copy to clipboard в разных форматах
-
-### Phase 4 - IDE Integration
-- [ ] VS Code extension
-- [ ] Cursor IDE extension
-- [ ] MCP server для встроенного браузера
-- [ ] Синхронизация с проектом
+So: **AI returns a contract (JSON) → extension passes it to the page → SmartStyleCore runs the methods → styles update.**
 
 ---
 
-## 🎨 UX/UI Важные моменты
+## Existing features
 
-### Слайдер сценариев
-```
-[◀] [●○○○] [▶]
-┌─────────────────────┐
-│  🎨 Button Colors   │ ← активный
-│  Change all button  │
-│  backgrounds        │
-└─────────────────────┘
-```
-- Анимированные переходы между сценариями
-- Визуальный preview изменений
-- Keyboard navigation (←→)
+### Popup (toolbar icon)
+- **API Key** field at top (saved in `chrome.storage`, shared with side panel).
+- **Mode**: Inline styles vs CSS classes (toggle).
+- **Quick actions** (slider): Button colors, Text enhance, Spacing fix, Dark mode. Each has a fixed selector and style set; you pick a color for the button scenario.
+- **Color picker** + hex input for the selected action.
+- **AI prompt** textarea + send: no page context, simple JSON response (selector + styles + optional className/description).
+- **Apply** / **Reset**: Apply current preset to active tab or reset injected styles.
 
-### Тумблер Inline/Classes
-```
-┌─────────────────────────────────┐
-│ Inline Styles  [●━━━○] Classes  │
-└─────────────────────────────────┘
-```
-- Smooth анимация переключения
-- Visual feedback при изменении
+### Side panel (Side Panel API)
+- **API Key** field (same storage as popup).
+- **Element picker**: “Select Element” enters selection mode on the page; you click a node, it’s added to a list of **selections** (with tag, selector, optional styles). Selections can be toggled (show/hide highlight), removed, or chosen as “active” for manual editing and for AI (e.g. “change this @1”).
+- **Manual style controls** (when a selection is active): Background color, text color, border radius, font size, shadow preset, horizontal/vertical alignment, hover effect. Changes apply live to the selected element(s).
+- **DOM depth**: Slider to move “selection” to parent or children (same selector, different level).
+- **AI Assistant**: Textarea + send. Request is sent with **page context**: URL, title, list of selections (@1, @2… with ids and selectors), and design patterns (colors, borderRadius, padding, fontSize, fontFamily) scraped from the page. AI is prompted to answer with a **smartStyle** contract (see below).
+- **History**: Revisions (undo/redo) for style changes; prompts/responses stored per domain.
+- **Export**: Modal with tabs (CSS, HTML, etc.), copy to clipboard and download.
 
-### Live Preview
-- Изменения применяются в реальном времени
-- Красивая анимация перехода стилей
-- Highlight изменённых элементов
+### Content script (injected into the page)
+- **SmartStyleCore** instance on `window`: methods like `setBackgroundColor(selector, color)`, `setTextColor`, `setBorderRadius`, `setBoxShadow(selector, sm|md|lg)`, `addHoverEffect(selector, styles)`, plus `setPadding`, `setMargin`, `setFontSize`, `setBorder`, `setFlex`, `setDisplay`, `setJustifyContent`, `setAlignItems`, `setGap`, `setOpacity`, `setTransform`, `addTransition`, etc. Accepts CSS selector or element reference.
+- **StyleManager**: Tracks original/applied styles, supports reset.
+- **Message handlers**: `SMART_STYLE_CALL` (single method), `SMART_STYLE_BATCH` (array of `{ method, args }`), `ANALYZE_ELEMENT`, apply/reset by selection.
 
----
-
-## 🏆 Конкуренты
-
-### 1. VisBug (Chrome Extension)
-**URL:** https://visbug.web.app/
-**Что делает:** Визуальный редактор для инспекции и изменения стилей
-**Плюсы:**
-- Open source
-- Интуитивный UI
-- Keyboard shortcuts
-
-**Минусы:**
-- Нет AI
-- Нет экспорта в фреймворки
-- Только визуальные изменения
-
-### 2. CSS Scan
-**URL:** https://getcssscan.com/
-**Что делает:** Копирование CSS стилей с любого элемента
-**Плюсы:**
-- Быстрый copy CSS
-- Box shadows коллекция
-
-**Минусы:**
-- Платный ($39)
-- Только копирование, не редактирование
-- Нет AI
-
-### 3. Stylus / Stylish
-**URL:** https://add0n.com/stylus.html
-**Что делает:** Применение кастомных CSS к сайтам
-**Плюсы:**
-- Бесплатный
-- Community styles
-- Persistence
-
-**Минусы:**
-- Для пользователей, не дизайнеров
-- Ручное написание CSS
-- Нет AI suggestions
-
-### 4. Wappalyzer + Similar
-**Что делают:** Определение технологий на сайте
-**Конкурент по:** анализу страницы
-
-### 5. Figma to Code plugins
-**Что делают:** Конвертация Figma в код
-**Конкурент по:** генерации компонентов
-
-### 6. AI Design Tools (Framer AI, v0.dev)
-**URL:** v0.dev, framer.com/ai
-**Что делают:** AI генерация UI
-**Плюсы:**
-- Мощный AI
-- Красивые результаты
-
-**Минусы:**
-- Не работают с существующими сайтами
-- Генерация с нуля, не улучшение
+### Background
+- **AI provider**: Anthropic (Claude) or OpenAI; API key from storage. Builds system prompt with **smartStyle** rules and example; with context, adds selection hints (e.g. @N → `.sw-selected-element[data-sw-selection-id='N']`).
+- **Messages**: `AI_REQUEST` (popup, no context), `AI_REQUEST_WITH_CONTEXT` (side panel, with page context and selections).
 
 ---
 
-## 💡 Наши преимущества (USP)
+## AI response contract (smartStyle)
 
-1. **AI-powered suggestions** - автоматические предложения по улучшению
-2. **Framework export** - экспорт в Angular/React/Vue
-3. **DevTools integration** - работа прямо в инструментах разработчика
-4. **Inline ↔ Classes toggle** - гибкость в применении стилей
-5. **Live preview** - мгновенный предпросмотр
-6. **IDE integration** - работа прямо из редактора
+When the side panel sends a request with context, the backend prompts the AI to respond **only** with JSON. The expected shape is:
 
----
-
-## ⚠️ Важные технические моменты
-
-### Security
-- Content Security Policy (CSP) на сайтах может блокировать inline styles
-- Нужен fallback на classes при CSP restrictions
-- Permissions: `activeTab`, `scripting`, `storage`
-
-### Performance
-- Не применять стили к тысячам элементов сразу
-- Throttling/debouncing для live preview
-- Efficient DOM queries
-
-### Cross-browser
-- Chrome первый (Manifest V3)
-- Firefox (Manifest V2 compatible)
-- Edge (Chromium-based)
-- Safari (WebExtensions API)
-
-### AI Integration
-```
-┌─────────────────────────────────────┐
-│         Frontend (Extension)         │
-└──────────────┬──────────────────────┘
-               │ API calls
-               ▼
-┌─────────────────────────────────────┐
-│         Backend API Server           │
-│   (Node.js / Python FastAPI)         │
-└──────────────┬──────────────────────┘
-               │
-               ▼
-┌─────────────────────────────────────┐
-│    AI Service (OpenAI / Claude)      │
-└─────────────────────────────────────┘
+```json
+{
+  "action": "smartStyle",
+  "calls": [
+    { "method": "setBackgroundColor", "args": ["button,[role='button'],a[class*='btn']", "#1a4d3a"] },
+    { "method": "setBorderRadius", "args": ["button,[role='button'],a[class*='btn']", "12"] },
+    { "method": "setBoxShadow", "args": ["button,[role='button'],a[class*='btn']", "md"] },
+    { "method": "addHoverEffect", "args": ["button,[role='button'],a[class*='btn']", { "backgroundColor": "#0f3026" }] }
+  ],
+  "description": "Styled all buttons with elegant dark green background, rounded corners, shadows, and darker green hover effect"
+}
 ```
 
-### DevTools Integration
-- Создание custom DevTools panel
-- Communication через `chrome.devtools.inspectedWindow`
-- Sidebar для quick actions
+- **action** `"smartStyle"`: the side panel runs each item in **calls** via the content script (SmartStyleCore).
+- **calls**: array of `{ "method": "<SmartStyleCore method name>", "args": [ ... ] }`. First argument is usually a CSS selector (or selection ref); the rest are method-specific (e.g. color string, px value, preset name, or object for hover styles).
+- **description**: short human-readable summary (optional, for history/UI).
+
+Other response formats the code can handle: `applyCSS` (selector + styles object), `useTools` (map of style properties for the current selection), `createElement`. The main, documented contract for the AI is **smartStyle** + **calls**.
 
 ---
 
-## 📊 Monetization Ideas
+## Tech stack
 
-1. **Freemium**
-   - Free: Basic style changes, limited scenarios
-   - Pro: AI suggestions, framework export, unlimited
-
-2. **Credits system**
-   - AI suggestions cost credits
-   - Monthly/annual subscriptions
-
-3. **Team plans**
-   - Shared style presets
-   - Design system sync
+- **Extension**: Manifest V3, vanilla JS (popup, side panel, background, content script). Side panel uses Tagify for the prompt input.
+- **Storage**: `chrome.storage.local` for API key (apiSettings), selections per domain, revisions, prompts history.
+- **AI**: Direct browser fetch to Anthropic / OpenAI; no backend. System prompt defines the smartStyle contract and available methods.
 
 ---
 
-## 🛠 Tech Stack
+## Install (development)
 
-### Extension
-- Vanilla JS (no frameworks для минимального size)
-- CSS Custom Properties для theming
-- Chrome Extension Manifest V3
-
-### Backend (Phase 2+)
-- Node.js + Express или Python + FastAPI
-- OpenAI API / Claude API
-- Redis для caching
-
-### IDE Extension (Phase 4)
-- VS Code Extension API
-- MCP (Model Context Protocol)
-- WebSocket для real-time sync
+1. Open `chrome://extensions/`.
+2. Enable “Developer mode”.
+3. Click “Load unpacked” and select the project folder (`ai-style-wizzard`).
+4. Use the extension icon for the popup; open the side panel from the toolbar or menu.
 
 ---
 
-## 📅 Roadmap
+## Summary
 
-**Q1 2026:**
-- MVP release
-- Chrome Web Store публикация
-- User feedback collection
+| Area        | Role |
+|------------|------|
+| **Popup**  | Quick presets, one-shot AI (simple JSON), API key, inline/classes. |
+| **Side panel** | Element picker, selections, manual controls, AI with full context, history, export. |
+| **Content** | SmartStyleCore (DOM style API), executes `smartStyle` calls from AI. |
+| **Background** | AI API calls, builds prompt with smartStyle contract and selection hints. |
 
-**Q2 2026:**
-- AI integration
-- DevTools panel
-- Element picker
-
-**Q3 2026:**
-- Framework export (React, Vue, Angular)
-- LESS/SASS support
-- Firefox version
-
-**Q4 2026:**
-- VS Code extension
-- Team features
-- Design system sync
-
----
-
-## 🚀 Installation (Development)
-
-1. Открой `chrome://extensions/`
-2. Включи "Developer mode"
-3. Нажми "Load unpacked"
-4. Выбери папку `ai-style-extension`
-5. Extension готов к использованию!
-
----
-
-## 📝 Testing
-
-1. Открой любую страницу с кнопками (например, GitHub)
-2. Кликни на иконку extension
-3. Выбери цвет
-4. Нажми "Apply Changes"
-5. Все кнопки изменят цвет!
+The “contract” is: **AI returns a list of SmartStyleCore method calls (smartStyle); the extension injects that into the page and runs it.**
